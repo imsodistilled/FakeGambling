@@ -3,327 +3,372 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NovaPlay — Virtual Points Arcade</title>
+  <title>PulsePlay — Virtual Originals Arcade</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --panel: #1e293b;
-      --panel-light: #334155;
-      --accent: #22c55e;
-      --accent-hover: #16a34a;
-      --danger: #ef4444;
-      --text: #f8fafc;
-      --muted: #94a3b8;
+      --bg-main: #0f212e;
+      --bg-sidebar: #1a2c38;
+      --bg-card: #213743;
+      --bg-input: #0f212e;
+      --border: #2f4553;
+      --accent: #00e701;
+      --accent-hover: #00c701;
+      --accent-text: #013e01;
+      --blue: #1475e1;
+      --danger: #ed4163;
+      --text-main: #ffffff;
+      --text-muted: #b1bad3;
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    * { box-sizing: border-box; font-family: 'Inter', system-ui, -apple-system, sans-serif; }
     body {
       margin: 0;
-      background: var(--bg);
-      color: var(--text);
+      background: var(--bg-main);
+      color: var(--text-main);
       display: flex;
       flex-direction: column;
       min-height: 100vh;
     }
+    /* Header */
     header {
-      background: var(--panel);
-      padding: 16px 24px;
+      background: var(--bg-sidebar);
+      height: 64px;
+      padding: 0 24px;
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      border-bottom: 1px solid #334155;
-      flex-wrap: wrap;
-      gap: 12px;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
     }
-    .brand { font-size: 1.25rem; font-weight: 800; letter-spacing: 0.5px; }
-    .brand span { color: var(--accent); }
-    .wallet {
+    .logo {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .logo-badge {
+      background: var(--accent);
+      color: var(--accent-text);
+      font-size: 0.7rem;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+    .wallet-bar {
+      display: flex;
+      align-items: center;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .balance-box {
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+    .coin-icon {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #fbbf24;
+      color: #451a03;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 900;
+    }
+    .wallet-btn {
+      background: var(--blue);
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    .wallet-btn:hover { filter: brightness(1.1); }
+
+    /* Layout */
+    .layout {
+      display: flex;
+      flex: 1;
+      max-width: 1200px;
+      width: 100%;
+      margin: 24px auto;
+      padding: 0 16px;
+      gap: 20px;
+    }
+    .sidebar {
+      width: 200px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .nav-item {
+      background: transparent;
+      color: var(--text-muted);
+      border: none;
+      padding: 12px 16px;
+      border-radius: 8px;
+      text-align: left;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
       display: flex;
       align-items: center;
       gap: 10px;
-      background: var(--bg);
-      padding: 8px 14px;
-      border-radius: 8px;
-      border: 1px solid #334155;
-    }
-    .balance { font-weight: 700; color: #fbbf24; font-size: 1.05rem; }
-    button {
-      cursor: pointer;
-      border: none;
-      border-radius: 6px;
-      font-weight: 600;
       transition: 0.15s;
     }
-    .btn-refill {
-      background: var(--panel-light);
-      color: var(--text);
-      padding: 6px 10px;
-      font-size: 0.85rem;
-    }
-    .btn-refill:hover { background: #475569; }
-    nav {
-      display: flex;
-      justify-content: center;
-      gap: 12px;
-      padding: 20px 16px 0;
-    }
-    .tab-btn {
-      background: var(--panel);
-      color: var(--muted);
-      padding: 10px 22px;
-      font-size: 1rem;
-    }
-    .tab-btn.active {
-      background: var(--accent);
-      color: #052e16;
-    }
-    main {
-      max-width: 760px;
-      width: 100%;
-      margin: 20px auto;
-      padding: 0 16px;
-      flex: 1;
-    }
-    .card {
-      background: var(--panel);
-      border-radius: 12px;
-      padding: 24px;
-      border: 1px solid #334155;
-    }
-    .hidden { display: none; }
-    .controls {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 14px;
-      margin-bottom: 20px;
-    }
-    label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; }
-    input, select {
-      width: 100%;
-      padding: 10px;
-      border-radius: 6px;
-      border: 1px solid #475569;
-      background: var(--bg);
-      color: var(--text);
-      font-size: 1rem;
-    }
-    .btn-play {
-      width: 100%;
-      padding: 14px;
-      background: var(--accent);
-      color: #052e16;
-      font-size: 1.05rem;
-    }
-    .btn-play:hover { background: var(--accent-hover); }
-    .btn-play:disabled { opacity: 0.5; cursor: not-allowed; }
-    .dice-result {
-      text-align: center;
-      padding: 28px;
-      background: var(--bg);
-      border-radius: 10px;
-      margin-bottom: 20px;
-    }
-    .dice-number { font-size: 3rem; font-weight: 800; }
-    .status-msg { margin-top: 8px; font-size: 0.95rem; color: var(--muted); }
-    .win { color: var(--accent); }
-    .lose { color: var(--danger); }
+    .nav-item:hover { background: var(--bg-card); color: #fff; }
+    .nav-item.active { background: var(--bg-card); color: #fff; border-left: 3px solid var(--accent); }
 
-    /* Mines Grid */
+    /* Game Container */
+    .game-wrapper {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .game-board {
+      background: var(--bg-sidebar);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      overflow: hidden;
+      min-height: 440px;
+    }
+    .controls-panel {
+      background: var(--bg-card);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      border-right: 1px solid var(--border);
+    }
+    .stage-panel {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .field-group { display: flex; flex-direction: column; gap: 6px; }
+    .field-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+    }
+    .input-row {
+      display: flex;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .input-row input, .input-row select {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: #fff;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      outline: none;
+      width: 100%;
+    }
+    .quick-btns { display: flex; border-left: 1px solid var(--border); }
+    .quick-btns button {
+      background: var(--bg-card);
+      color: var(--text-muted);
+      border: none;
+      padding: 0 10px;
+      font-weight: 700;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .quick-btns button:hover { color: #fff; background: #2c4756; }
+
+    .action-btn {
+      background: var(--accent);
+      color: var(--accent-text);
+      border: none;
+      padding: 14px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+      margin-top: 4px;
+      transition: 0.15s;
+    }
+    .action-btn:hover:not(:disabled) { background: var(--accent-hover); }
+    .action-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .action-btn.cashout { background: #fbbf24; color: #451a03; }
+
+    /* Dice Stage */
+    .dice-display {
+      font-size: 4rem;
+      font-weight: 900;
+      margin-bottom: 24px;
+      font-variant-numeric: tabular-nums;
+    }
+    .slider-box {
+      width: 100%;
+      max-width: 480px;
+      background: var(--bg-card);
+      padding: 20px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+    .dice-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      width: 100%;
+      max-width: 480px;
+      margin-top: 20px;
+    }
+    .stat-box {
+      background: var(--bg-card);
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    .stat-box span { display: block; font-size: 0.75rem; color: var(--text-muted); margin-bottom: 4px; }
+    .stat-box strong { font-size: 1rem; }
+
+    /* Limbo Stage */
+    .limbo-number {
+      font-size: 4.5rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+    }
+    .win-text { color: var(--accent); }
+    .lose-text { color: var(--danger); }
+
+    /* Mines Stage */
     .mines-grid {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
-      gap: 8px;
-      max-width: 360px;
-      margin: 20px auto;
+      gap: 10px;
+      width: 100%;
+      max-width: 380px;
     }
-    .tile {
+    .mine-tile {
       aspect-ratio: 1;
-      background: var(--panel-light);
+      background: var(--bg-card);
+      border: none;
+      border-bottom: 4px solid #15242d;
       border-radius: 8px;
-      font-size: 1.4rem;
+      font-size: 1.6rem;
+      cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      color: var(--text);
+      transition: transform 0.1s, background 0.15s;
     }
-    .tile:hover:not(:disabled) { background: #475569; }
-    .tile.safe { background: #14532d; border: 1px solid var(--accent); }
-    .tile.bomb { background: #7f1d1d; border: 1px solid var(--danger); }
+    .mine-tile:hover:not(:disabled) { background: #2b4655; transform: translateY(-2px); }
+    .mine-tile.gem { background: #0b3b1e; border-bottom-color: var(--accent); }
+    .mine-tile.bomb { background: #4a1521; border-bottom-color: var(--danger); }
+
+    /* Crash Stage */
+    .crash-screen {
+      width: 100%;
+      height: 280px;
+      background: var(--bg-input);
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .crash-mult { font-size: 4rem; font-weight: 900; font-variant-numeric: tabular-nums; }
+    .crash-sub { color: var(--text-muted); font-size: 0.9rem; margin-top: 6px; }
+
+    /* History Table */
+    .history-panel {
+      background: var(--bg-sidebar);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      padding: 16px 20px;
+    }
+    .history-panel h3 { margin: 0 0 12px; font-size: 0.95rem; color: var(--text-muted); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th { text-align: left; color: var(--text-muted); padding: 8px; border-bottom: 1px solid var(--border); }
+    td { padding: 8px; border-bottom: 1px solid #1f3340; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+    }
+    .modal {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      width: 90%;
+      max-width: 400px;
+    }
+    .modal h2 { margin-top: 0; font-size: 1.2rem; }
+    .preset-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 16px 0; }
+    .preset-btn {
+      background: var(--bg-input);
+      color: #fff;
+      border: 1px solid var(--border);
+      padding: 10px;
+      border-radius: 6px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .preset-btn:hover { border-color: var(--accent); }
+
     footer {
       text-align: center;
-      padding: 20px;
-      font-size: 0.8rem;
-      color: var(--muted);
+      padding: 16px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+    .hidden { display: none !important; }
+    @media (max-width: 820px) {
+      .layout { flex-direction: column; }
+      .sidebar { width: 100%; flex-direction: row; overflow-x: auto; }
+      .game-board { grid-template-columns: 1fr; }
+      .controls-panel { border-right: none; border-bottom: 1px solid var(--border); }
     }
   </style>
 </head>
 <body>
 
   <header>
-    <div class="brand">Nova<span>Play</span> Simulator</div>
-    <div class="wallet">
-      <span>Virtual Coins:</span>
-      <span class="balance" id="balanceDisplay">1000.00</span>
-      <button class="btn-refill" onclick="refillCoins()">+1,000 Free Coins</button>
+    <div class="logo">PulsePlay <span class="logo-badge">Play Money</span></div>
+    <div class="wallet-bar">
+      <div class="balance-box">
+        <span class="coin-icon">$</span>
+        <span id="balanceText">1,000.00</span>
+      </div>
+      <button class="wallet-btn" onclick="openWallet()">Wallet</button>
     </div>
   </header>
 
-  <nav>
-    <button class="tab-btn active" id="tabDice" onclick="switchTab('dice')">Dice</button>
-    <button class="tab-btn" id="tabMines" onclick="switchTab('mines')">Mines</button>
-  </nav>
-
-  <main>
-    <!-- DICE GAME -->
-    <section class="card" id="diceSection">
-      <div class="dice-result">
-        <div class="dice-number" id="diceRoll">50.00</div>
-        <div class="status-msg" id="diceStatus">Roll under your target to win virtual coins.</div>
-      </div>
-
-      <div class="controls">
-        <div>
-          <label>Bet Amount (Coins)</label>
-          <input type="number" id="diceBet" value="50" min="1" step="1" />
-        </div>
-        <div>
-          <label>Roll Under (2 - 95)</label>
-          <input type="number" id="diceTarget" value="50" min="2" max="95" oninput="updateDiceOdds()" />
-        </div>
-        <div>
-          <label>Win Multiplier</label>
-          <input type="text" id="diceMult" value="1.98x" readonly />
-        </div>
-      </div>
-
-      <button class="btn-play" onclick="playDice()">Roll Dice</button>
-    </section>
-
-    <!-- MINES GAME -->
-    <section class="card hidden" id="minesSection">
-      <div class="controls">
-        <div>
-          <label>Bet Amount (Coins)</label>
-          <input type="number" id="minesBet" value="50" min="1" step="1" />
-        </div>
-        <div>
-          <label>Number of Mines (1 - 20)</label>
-          <select id="minesCount">
-            <option value="3" selected>3 Mines</option>
-            <option value="5">5 Mines</option>
-            <option value="10">10 Mines</option>
-            <option value="15">15 Mines</option>
-          </select>
-        </div>
-        <div>
-          <label>Current Payout</label>
-          <input type="text" id="minesPayout" value="0.00 Coins" readonly />
-        </div>
-      </div>
-
-      <button class="btn-play" id="minesActionBtn" onclick="handleMinesAction()">Start Game</button>
-      <div class="status-msg" style="text-align:center; margin-top:12px;" id="minesStatus">
-        Pick safe gems and cash out before hitting a mine.
-      </div>
-
-      <div class="mines-grid" id="minesGrid"></div>
-    </section>
-  </main>
-
-  <footer>
-    Free-to-play simulation for entertainment and coding demonstration only. Virtual coins have zero real-world monetary value and cannot be redeemed for cash or prizes.
-  </footer>
-
-  <script>
-    // Load or initialize virtual balance in localStorage
-    let balance = parseFloat(localStorage.getItem('novaplay_balance'));
-    if (isNaN(balance)) {
-      balance = 1000.00;
-      saveBalance();
-    }
-
-    function saveBalance() {
-      localStorage.setItem('novaplay_balance', balance.toFixed(2));
-      document.getElementById('balanceDisplay').textContent = balance.toFixed(2);
-    }
-
-    function refillCoins() {
-      balance += 1000;
-      saveBalance();
-    }
-
-    function switchTab(tab) {
-      document.getElementById('diceSection').classList.toggle('hidden', tab !== 'dice');
-      document.getElementById('minesSection').classList.toggle('hidden', tab !== 'mines');
-      document.getElementById('tabDice').classList.toggle('active', tab === 'dice');
-      document.getElementById('tabMines').classList.toggle('active', tab === 'mines');
-    }
-
-    // --- DICE LOGIC ---
-    function updateDiceOdds() {
-      let target = parseFloat(document.getElementById('diceTarget').value);
-      if (isNaN(target) || target < 2) target = 2;
-      if (target > 95) target = 95;
-      const mult = (99 / target).toFixed(2);
-      document.getElementById('diceMult').value = mult + 'x';
-    }
-
-    function playDice() {
-      const bet = parseFloat(document.getElementById('diceBet').value);
-      const target = parseFloat(document.getElementById('diceTarget').value);
-      const statusEl = document.getElementById('diceStatus');
-      const rollEl = document.getElementById('diceRoll');
-
-      if (isNaN(bet) || bet <= 0 || bet > balance) {
-        statusEl.innerHTML = '<span class="lose">Invalid bet or not enough virtual coins.</span>';
-        return;
-      }
-      if (isNaN(target) || target < 2 || target > 95) {
-        statusEl.innerHTML = '<span class="lose">Target must be between 2 and 95.</span>';
-        return;
-      }
-
-      balance -= bet;
-      const roll = parseFloat((Math.random() * 100).toFixed(2));
-      rollEl.textContent = roll.toFixed(2);
-
-      if (roll < target) {
-        const mult = parseFloat((99 / target).toFixed(2));
-        const winAmount = bet * mult;
-        balance += winAmount;
-        rollEl.className = 'dice-number win';
-        statusEl.innerHTML = `<span class="win">You won +${winAmount.toFixed(2)} virtual coins!</span>`;
-      } else {
-        rollEl.className = 'dice-number lose';
-        statusEl.innerHTML = `<span class="lose">Rolled ${roll.toFixed(2)} (needed under ${target}).</span>`;
-      }
-      saveBalance();
-    }
-
-    // --- MINES LOGIC ---
-    let minesActive = false;
-    let minePositions = new Set();
-    let revealedCount = 0;
-    let currentMinesBet = 0;
-    let currentMultiplier = 1;
-
-    function buildEmptyGrid() {
-      const grid = document.getElementById('minesGrid');
-      grid.innerHTML = '';
-      for (let i = 0; i < 25; i++) {
-        const btn = document.createElement('button');
-        btn.className = 'tile';
-        btn.disabled = true;
-        grid.appendChild(btn);
-      }
-    }
-
-    function calcMinesMultiplier(mines, safeRevealed) {
-      let mult = 0.99;
-      for (let i = 0; i < safeRevealed; i++) {
-        mult *= (25 - i) / (25 - mines - i);
-      }
-      return mult;
-    }
-
-    function handleMinesAction() {
-      if (!minesActive) {
