@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NovaPlay — Virtual Points Arcade</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-light: #334155;
+      --accent: #22c55e;
+      --accent-hover: #16a34a;
+      --danger: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+    header {
+      background: var(--panel);
+      padding: 16px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #334155;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .brand { font-size: 1.25rem; font-weight: 800; letter-spacing: 0.5px; }
+    .brand span { color: var(--accent); }
+    .wallet {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg);
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+    }
+    .balance { font-weight: 700; color: #fbbf24; font-size: 1.05rem; }
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 6px;
+      font-weight: 600;
+      transition: 0.15s;
+    }
+    .btn-refill {
+      background: var(--panel-light);
+      color: var(--text);
+      padding: 6px 10px;
+      font-size: 0.85rem;
+    }
+    .btn-refill:hover { background: #475569; }
+    nav {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      padding: 20px 16px 0;
+    }
+    .tab-btn {
+      background: var(--panel);
+      color: var(--muted);
+      padding: 10px 22px;
+      font-size: 1rem;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #052e16;
+    }
+    main {
+      max-width: 760px;
+      width: 100%;
+      margin: 20px auto;
+      padding: 0 16px;
+      flex: 1;
+    }
+    .card {
+      background: var(--panel);
+      border-radius: 12px;
+      padding: 24px;
+      border: 1px solid #334155;
+    }
+    .hidden { display: none; }
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; }
+    input, select {
+      width: 100%;
+      padding: 10px;
+      border-radius: 6px;
+      border: 1px solid #475569;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 1rem;
+    }
+    .btn-play {
+      width: 100%;
+      padding: 14px;
+      background: var(--accent);
+      color: #052e16;
+      font-size: 1.05rem;
+    }
+    .btn-play:hover { background: var(--accent-hover); }
+    .btn-play:disabled { opacity: 0.5; cursor: not-allowed; }
+    .dice-result {
+      text-align: center;
+      padding: 28px;
+      background: var(--bg);
+      border-radius: 10px;
+      margin-bottom: 20px;
+    }
+    .dice-number { font-size: 3rem; font-weight: 800; }
+    .status-msg { margin-top: 8px; font-size: 0.95rem; color: var(--muted); }
+    .win { color: var(--accent); }
+    .lose { color: var(--danger); }
+
+    /* Mines Grid */
+    .mines-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      max-width: 360px;
+      margin: 20px auto;
+    }
+    .tile {
+      aspect-ratio: 1;
+      background: var(--panel-light);
+      border-radius: 8px;
+      font-size: 1.4rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text);
+    }
+    .tile:hover:not(:disabled) { background: #475569; }
+    .tile.safe { background: #14532d; border: 1px solid var(--accent); }
+    .tile.bomb { background: #7f1d1d; border: 1px solid var(--danger); }
+    footer {
+      text-align: center;
+      padding: 20px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">Nova<span>Play</span> Simulator</div>
+    <div class="wallet">
+      <span>Virtual Coins:</span>
+      <span class="balance" id="balanceDisplay">1000.00</span>
+      <button class="btn-refill" onclick="refillCoins()">+1,000 Free Coins</button>
+    </div>
+  </header>
+
+  <nav>
+    <button class="tab-btn active" id="tabDice" onclick="switchTab('dice')">Dice</button>
+    <button class="tab-btn" id="tabMines" onclick="switchTab('mines')">Mines</button>
+  </nav>
+
+  <main>
+    <!-- DICE GAME -->
+    <section class="card" id="diceSection">
+      <div class="dice-result">
+        <div class="dice-number" id="diceRoll">50.00</div>
+        <div class="status-msg" id="diceStatus">Roll under your target to win virtual coins.</div>
+      </div>
+
+      <div class="controls">
+        <div>
+          <label>Bet Amount (Coins)</label>
+          <input type="number" id="diceBet" value="50" min="1" step="1" />
+        </div>
+        <div>
+          <label>Roll Under (2 - 95)</label>
+          <input type="number" id="diceTarget" value="50" min="2" max="95" oninput="updateDiceOdds()" />
+        </div>
+        <div>
+          <label>Win Multiplier</label>
+          <input type="text" id="diceMult" value="1.98x" readonly />
+        </div>
+      </div>
+
+      <button class="btn-play" onclick="playDice()">Roll Dice</button>
+    </section>
+
+    <!-- MINES GAME -->
+    <section class="card hidden" id="minesSection">
+      <div class="controls">
+        <div>
+          <label>Bet Amount (Coins)</label>
+          <input type="number" id="minesBet" value="50" min="1" step="1" />
+        </div>
+        <div>
+          <label>Number of Mines (1 - 20)</label>
+          <select id="minesCount">
+            <option value="3" selected>3 Mines</option>
+            <option value="5">5 Mines</option>
+            <option value="10">10 Mines</option>
+            <option value="15">15 Mines</option>
+          </select>
+        </div>
+        <div>
+          <label>Current Payout</label>
+          <input type="text" id="minesPayout" value="0.00 Coins" readonly />
+        </div>
+      </div>
+
+      <button class="btn-play" id="minesActionBtn" onclick="handleMinesAction()">Start Game</button>
+      <div class="status-msg" style="text-align:center; margin-top:12px;" id="minesStatus">
+        Pick safe gems and cash out before hitting a mine.
+      </div>
+
+      <div class="mines-grid" id="minesGrid"></div>
+    </section>
+  </main>
+
+  <footer>
+    Free-to-play simulation for entertainment and coding demonstration only. Virtual coins have zero real-world monetary value and cannot be redeemed for cash or prizes.
+  </footer>
+
+  <script>
+    // Load or initialize virtual balance in localStorage
+    let balance = parseFloat(localStorage.getItem('novaplay_balance'));
+    if (isNaN(balance)) {
+      balance = 1000.00;
+      saveBalance();
+    }
+
+    function saveBalance() {
+      localStorage.setItem('novaplay_balance', balance.toFixed(2));
+      document.getElementById('balanceDisplay').textContent = balance.toFixed(2);
+    }
+
+    function refillCoins() {
+      balance += 1000;
+      saveBalance();
+    }
+
+    function switchTab(tab) {
+      document.getElementById('diceSection').classList.toggle('hidden', tab !== 'dice');
+      document.getElementById('minesSection').classList.toggle('hidden', tab !== 'mines');
+      document.getElementById('tabDice').classList.toggle('active', tab === 'dice');
+      document.getElementById('tabMines').classList.toggle('active', tab === 'mines');
+    }
+
+    // --- DICE LOGIC ---
+    function updateDiceOdds() {
+      let target = parseFloat(document.getElementById('diceTarget').value);
+      if (isNaN(target) || target < 2) target = 2;
+      if (target > 95) target = 95;
+      const mult = (99 / target).toFixed(2);
+      document.getElementById('diceMult').value = mult + 'x';
+    }
+
+    function playDice() {
+      const bet = parseFloat(document.getElementById('diceBet').value);
+      const target = parseFloat(document.getElementById('diceTarget').value);
+      const statusEl = document.getElementById('diceStatus');
+      const rollEl = document.getElementById('diceRoll');
+
+      if (isNaN(bet) || bet <= 0 || bet > balance) {
+        statusEl.innerHTML = '<span class="lose">Invalid bet or not enough virtual coins.</span>';
+        return;
+      }
+      if (isNaN(target) || target < 2 || target > 95) {
+        statusEl.innerHTML = '<span class="lose">Target must be between 2 and 95.</span>';
+        return;
+      }
+
+      balance -= bet;
+      const roll = parseFloat((Math.random() * 100).toFixed(2));
+      rollEl.textContent = roll.toFixed(2);
+
+      if (roll < target) {
+        const mult = parseFloat((99 / target).toFixed(2));
+        const winAmount = bet * mult;
+        balance += winAmount;
+        rollEl.className = 'dice-number win';
+        statusEl.innerHTML = `<span class="win">You won +${winAmount.toFixed(2)} virtual coins!</span>`;
+      } else {
+        rollEl.className = 'dice-number lose';
+        statusEl.innerHTML = `<span class="lose">Rolled ${roll.toFixed(2)} (needed under ${target}).</span>`;
+      }
+      saveBalance();
+    }
+
+    // --- MINES LOGIC ---
+    let minesActive = false;
+    let minePositions = new Set();
+    let revealedCount = 0;
+    let currentMinesBet = 0;
+    let currentMultiplier = 1;
+
+    function buildEmptyGrid() {
+      const grid = document.getElementById('minesGrid');
+      grid.innerHTML = '';
+      for (let i = 0; i < 25; i++) {
+        const btn = document.createElement('button');
+        btn.className = 'tile';
+        btn.disabled = true;
+        grid.appendChild(btn);
+      }
+    }
+
+    function calcMinesMultiplier(mines, safeRevealed) {
+      let mult = 0.99;
+      for (let i = 0; i < safeRevealed; i++) {
+        mult *= (25 - i) / (25 - mines - i);
+      }
+      return mult;
+    }
+
+    function handleMinesAction() {
+      if (!minesActive) {
